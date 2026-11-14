@@ -1,0 +1,30 @@
+{
+  "name": "storyforge",
+  "version": "1.0.0",
+  "description": "Interactive Narrative Engine — Create and play immersive branching stories with themes, characters, and achievements",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build.mjs && python3 -m http.server 8000 --directory dist",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 8000 --directory dist"
+  },
+  "keywords": [
+    "interactive-fiction",
+    "branching-narrative",
+    "story-engine",
+    "game",
+    "text-adventure"
+  ],
+  "author": "StoryForge",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NGeff/StoryForge.git"
+  },
+  "devDependencies": {
+    "esbuild": "^0.23.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

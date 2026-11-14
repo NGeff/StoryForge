@@ -2,12 +2,16 @@
 node_modules/
 package-lock.json
 yarn.lock
+pnpm-lock.yaml
 
 # Build outputs
 dist/
 build/
 *.min.js
 *.min.css
+
+# Design docs
+DESIGN_PLAN.md
 
 # IDE and editors
 .vscode/

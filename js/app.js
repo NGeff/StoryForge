@@ -1,447 +1,531 @@
 /**
  * StoryForge - Main Application
- * Module initialization and orchestration
+ * Bootstraps the engine, UI, and handles all user interactions
  */
 
 import { StoryEngine } from './engine.js';
-import { UI } from './ui.js';
-import { Storage } from './storage.js';
-import { STORIES, THEMES, CHARACTERS } from './data/stories.js';
-
-const CONFIG = {
-    defaultTheme: 'fantasy',
-    textSpeed: {
-        slow: 60,
-        normal: 35,
-        fast: 15,
-        instant: 0
-    },
-    enableAnimations: true,
-    autoSave: true,
-    particleCount: 25
-};
+import { ui } from './ui.js';
+import { storage } from './storage.js';
+import { CONFIG, getConfig } from './config.js';
+import { STORIES, THEMES, CHARACTERS, ACHIEVEMENTS } from './data/stories.js';
 
 class StoryForgeApp {
-    constructor() {
-        this.engine = null;
-        this.ui = new UI();
-        this.storage = new Storage('storyforge');
-        this.settings = this.loadSettings();
-        this.currentStory = 'default';
-        this.selectedCharacter = null;
+  constructor() {
+    this.engine = null;
+    this.particles = null;
+    this.settings = this.loadSettings();
+    this.selectedCharacter = this.settings.character || CONFIG.defaultCharacter;
+    this.selectedTheme = this.settings.theme || CONFIG.defaultTheme;
+    this.unlockedAchievements = new Set(this.settings.achievements || []);
+    this.isInitialized = false;
+  }
+
+  async init() {
+    // Apply saved settings
+    this.applySettings();
+
+    // Initialize particles
+    this.particles = ui.initParticles();
+    this.particles?.start();
+
+    // Bind all events
+    this.bindEvents();
+
+    // Render initial UI (this sets the selected character card)
+    ui.renderCharacters(CHARACTERS, this.selectedCharacter, this.handleCharacterSelect.bind(this));
+    ui.renderThemes(THEMES, this.selectedTheme, this.handleThemeSelect.bind(this));
+
+    // Check for saved game (now that character cards exist)
+    this.checkSavedGame();
+
+    // Start engine with default character
+    this.startEngine(this.selectedCharacter);
+
+    this.isInitialized = true;
+    console.log('[StoryForge] Initialized');
+  }
+
+  /**
+   * Load settings from storage
+   */
+  loadSettings() {
+    return storage.get('settings', {
+      theme: CONFIG.defaultTheme,
+      textSpeed: 'normal',
+      animations: true,
+      autoSave: true,
+      character: CONFIG.defaultCharacter,
+      achievements: []
+    });
+  }
+
+  /**
+   * Save settings to storage
+   */
+  saveSettings() {
+    storage.set('settings', {
+      theme: this.selectedTheme,
+      textSpeed: this.settings.textSpeed,
+      animations: this.settings.animations,
+      autoSave: this.settings.autoSave,
+      character: this.selectedCharacter,
+      achievements: Array.from(this.unlockedAchievements)
+    });
+  }
+
+  /**
+   * Apply settings to document/UI
+   */
+  applySettings() {
+    ui.setTheme(this.selectedTheme);
+    ui.setCharacterTheme(this.selectedCharacter);
+    document.documentElement.style.setProperty('--typing-speed', `${getConfig(`textSpeed.${this.settings.textSpeed}`)}ms`);
+
+    // Update form controls
+    const themeSelect = ui.$(getConfig('selectors.themeSelect'));
+    const speedSelect = ui.$(getConfig('selectors.textSpeedSelect'));
+    const animToggle = ui.$(getConfig('selectors.animationsToggle'));
+    const autoSaveToggle = ui.$(getConfig('selectors.autoSaveToggle'));
+
+    if (themeSelect) themeSelect.value = this.selectedTheme;
+    if (speedSelect) speedSelect.value = this.settings.textSpeed;
+    if (animToggle) animToggle.checked = this.settings.animations;
+    if (autoSaveToggle) autoSaveToggle.checked = this.settings.autoSave;
+  }
+
+  /**
+   * Start/restart the narrative engine
+   */
+  startEngine(characterId) {
+    this.selectedCharacter = characterId;
+    this.engine = new StoryEngine(STORIES, characterId);
+    ui.setCharacterTheme(characterId);
+
+    // Load saved game if exists for this character
+    const saved = storage.get('game');
+    if (saved && saved.character === characterId) {
+      this.engine.loadState(saved);
     }
 
-    init() {
-        this.applySettings();
-        this.initParticles();
-        this.bindEvents();
-        this.checkSavedGame();
-        this.renderThemeOptions();
-        this.renderCharacters();
+    // Listen for engine events
+    this.engine.on('change', this.onEngineChange.bind(this));
+    this.engine.on('restart', this.onEngineRestart.bind(this));
+    this.engine.on('load', this.onEngineLoad.bind(this));
+
+    // Render current node
+    this.renderCurrentNode();
+  }
+
+  /**
+   * Handle engine state change (choice made)
+   */
+  onEngineChange({ node, choice, changes, isEnding, state, effectSummary }) {
+    // Check achievements
+    this.checkAchievements(state);
+
+    // Show effect toast if there are changes
+    if (effectSummary) {
+      ui.showToast(effectSummary, 'info', 2500);
     }
 
-    loadSettings() {
-        const saved = this.storage.get('settings');
-        return saved || {
-            theme: CONFIG.defaultTheme,
-            textSpeed: 'normal',
-            animations: CONFIG.enableAnimations
-        };
+    if (isEnding) {
+      this.handleEnding(node);
+    } else {
+      this.renderCurrentNode();
     }
 
-    saveSettings() {
-        this.storage.set('settings', this.settings);
+    // Update history
+    ui.renderHistory(this.engine.getHistory());
+  }
+
+  onEngineRestart() {
+    this.renderCurrentNode();
+    ui.renderHistory([]);
+    ui.showToast('Jornada reiniciada', 'info');
+  }
+
+  onEngineLoad() {
+    this.renderCurrentNode();
+    ui.renderHistory(this.engine.getHistory());
+    ui.showToast('Jogo carregado', 'success');
+  }
+
+  /**
+   * Render current narrative node and choices
+   */
+  renderCurrentNode() {
+    const node = this.engine.getCurrentNode();
+    if (!node) return;
+
+    const speed = getConfig(`textSpeed.${this.settings.textSpeed}`);
+    ui.renderNode(node, { speed, onComplete: () => {
+      const choices = this.engine.getAvailableChoices();
+      ui.renderChoices(choices, this.handleChoice.bind(this));
+    }});
+  }
+
+  /**
+   * Handle player choice
+   */
+  handleChoice(choiceIndex) {
+    this.engine.choose(choiceIndex);
+  }
+
+  /**
+   * Handle ending reached
+   */
+  handleEnding(node) {
+    const endingTitle = node.title || 'Fim da Jornada';
+    const endingText = node.text || 'Sua história chegou ao fim.';
+
+    ui.showEnding({ title: endingTitle, text: endingText });
+
+    // Check for ending-specific achievements
+    this.checkEndingAchievements(node);
+  }
+
+  /**
+   * Start new adventure (from ending screen)
+   */
+  newAdventure() {
+    ui.hideEnding();
+    this.engine.restart();
+    this.renderCurrentNode();
+    ui.renderHistory([]);
+    ui.toggleHistory(false);
+  }
+
+  /**
+   * Character selection handler
+   */
+  handleCharacterSelect(characterId) {
+    if (characterId === this.selectedCharacter) return;
+
+    this.selectedCharacter = characterId;
+    this.startEngine(characterId);
+    this.saveSettings();
+    ui.showToast(`Personagem: ${CHARACTERS[characterId]?.name || characterId}`, 'info');
+
+    // Enable start button
+    const startBtn = ui.$(getConfig('selectors.startBtn'));
+    if (startBtn) {
+      startBtn.removeAttribute('disabled');
+      startBtn.querySelector('span').textContent = 'Iniciar Aventura';
     }
 
-    applySettings() {
-        document.documentElement.dataset.theme = this.settings.theme;
-        document.documentElement.dataset.reduceMotion = !this.settings.animations;
-        
-        const speedSelect = document.getElementById('text-speed');
-        if (speedSelect) speedSelect.value = this.settings.textSpeed;
-        
-        const animToggle = document.getElementById('toggle-animations');
-        if (animToggle) {
-            animToggle.classList.toggle('active', this.settings.animations);
-            animToggle.setAttribute('aria-pressed', this.settings.animations);
+    // Close menu if on mobile
+    this.closeMenuModal();
+  }
+
+  /**
+   * Theme selection handler
+   */
+  handleThemeSelect(themeId) {
+    if (themeId === this.selectedTheme) return;
+
+    this.selectedTheme = themeId;
+    ui.setTheme(themeId);
+    this.settings.theme = themeId;
+    this.saveSettings();
+    ui.showToast(`Tema: ${THEMES[themeId]?.name || themeId}`, 'info');
+  }
+
+  /**
+   * Check and unlock achievements
+   */
+  checkAchievements(state) {
+    ACHIEVEMENTS.forEach(ach => {
+      if (this.unlockedAchievements.has(ach.id)) return;
+
+      let unlocked = false;
+
+      switch (ach.type) {
+        case 'ending':
+          if (state.currentNode === ach.nodeId) unlocked = true;
+          break;
+        case 'stat':
+          if (state.stats[ach.stat] >= ach.value) unlocked = true;
+          break;
+        case 'flag':
+          if (state.flags[ach.flag]) unlocked = true;
+          break;
+        case 'inventory':
+          if (state.inventory.includes(ach.item)) unlocked = true;
+          break;
+        case 'count':
+          if (state.history.length >= ach.value) unlocked = true;
+          break;
+      }
+
+      if (unlocked) {
+        this.unlockAchievement(ach);
+      }
+    });
+  }
+
+  checkEndingAchievements(node) {
+    ACHIEVEMENTS.forEach(ach => {
+      if (ach.type === 'ending' && ach.nodeId === node.id) {
+        if (!this.unlockedAchievements.has(ach.id)) {
+          this.unlockAchievement(ach);
         }
-    }
+      }
+    });
+  }
 
-    initParticles() {
-        const canvas = document.getElementById('particles');
-        if (!canvas) return;
-        
-        const ctx = canvas.getContext('2d');
-        const particles = [];
-        
-        const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        };
-        
-        const createParticle = () => ({
-            x: Math.random() * canvas.width,
-            y: canvas.height + 10,
-            size: Math.random() * 3 + 1,
-            speedY: Math.random() * 0.5 + 0.2,
-            speedX: (Math.random() - 0.5) * 0.3,
-            opacity: Math.random() * 0.5 + 0.2
-        });
-        
-        for (let i = 0; i < CONFIG.particleCount; i++) {
-            const p = createParticle();
-            p.y = Math.random() * canvas.height;
-            particles.push(p);
+  unlockAchievement(ach) {
+    this.unlockedAchievements.add(ach.id);
+    this.saveSettings();
+    ui.showToast(`Conquista desbloqueada: ${ach.name}`, 'achievement', getConfig('achievementToastDuration'));
+    ui.renderAchievements(ACHIEVEMENTS, this.unlockedAchievements);
+  }
+
+  /**
+   * Check for saved game on startup and update start button state
+   */
+  checkSavedGame() {
+    const saved = storage.get('game');
+    const startBtn = ui.$(getConfig('selectors.startBtn'));
+    const hasSelection = document.querySelector('.character-card.selected');
+
+    console.log('[checkSavedGame] startBtn:', startBtn);
+    console.log('[checkSavedGame] saved:', !!saved, 'hasSelection:', !!hasSelection);
+    console.log('[checkSavedGame] startBtn has disabled attr:', startBtn?.hasAttribute('disabled'));
+    console.log('[checkSavedGame] startBtn.disabled:', startBtn?.disabled);
+
+    if (startBtn) {
+      const shouldEnable = saved || hasSelection;
+      console.log('[checkSavedGame] shouldEnable:', shouldEnable);
+      if (shouldEnable) {
+        startBtn.removeAttribute('disabled');
+        console.log('[checkSavedGame] After remove - hasAttribute:', startBtn.hasAttribute('disabled'), 'disabled prop:', startBtn.disabled);
+      } else {
+        startBtn.setAttribute('disabled', '');
+      }
+
+      if (saved) {
+        startBtn.querySelector('span').textContent = 'Continuar Aventura';
+      } else if (hasSelection) {
+        startBtn.querySelector('span').textContent = 'Iniciar Aventura';
+      }
+    }
+  }
+
+  /**
+   * Start/continue game from menu
+   */
+  startGame() {
+    ui.showScreen(getConfig('selectors.screens.story'));
+    this.closeMenuModal();
+    this.renderCurrentNode();
+    ui.renderHistory(this.engine.getHistory());
+  }
+
+  /**
+   * Export save data
+   */
+  exportSave() {
+    const json = storage.exportAll();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `storyforge-save-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    ui.showToast('Save exportado', 'success');
+  }
+
+  /**
+   * Import save data
+   */
+  importSave(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      if (storage.importAll(e.target.result)) {
+        ui.showToast('Save importado com sucesso', 'success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        ui.showToast('Arquivo de save inválido', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /**
+   * Clear all data
+   */
+  clearAllData() {
+    if (confirm('Tem certeza? Isso apagará todo progresso, configurações e conquistas.')) {
+      storage.clearAll();
+      this.unlockedAchievements.clear();
+      this.settings = this.loadSettings();
+      this.applySettings();
+      ui.showToast('Todos os dados limpos', 'warning');
+      setTimeout(() => location.reload(), 1000);
+    }
+  }
+
+  /**
+   * Bind all DOM events
+   */
+  bindEvents() {
+    // Start button
+    ui.$(getConfig('selectors.startBtn'))?.addEventListener('click', () => this.startGame());
+
+    // Theme toggle
+    ui.$(getConfig('selectors.themeToggle'))?.addEventListener('click', () => {
+      const themes = Object.keys(THEMES);
+      const currentIdx = themes.indexOf(this.selectedTheme);
+      const nextIdx = (currentIdx + 1) % themes.length;
+      this.handleThemeSelect(themes[nextIdx]);
+    });
+
+    // Settings button
+    ui.$(getConfig('selectors.settingsBtn'))?.addEventListener('click', () => {
+      ui.showScreen(getConfig('selectors.screens.settings'));
+      this.closeMenuModal();
+    });
+
+    // Menu button (mobile)
+    ui.$(getConfig('selectors.menuBtn'))?.addEventListener('click', () => this.openMenuModal());
+
+    // History toggle
+    ui.$(getConfig('selectors.historyToggle'))?.addEventListener('click', () => {
+      const panel = ui.$(getConfig('selectors.historyPanel'));
+      const isOpen = panel?.classList.contains('open');
+      ui.toggleHistory(!isOpen);
+    });
+
+    // History close
+    ui.$(getConfig('selectors.historyClose'))?.addEventListener('click', () => ui.toggleHistory(false));
+
+    // New adventure button (ending screen)
+    ui.$(getConfig('selectors.newAdventureBtn'))?.addEventListener('click', () => this.newAdventure());
+
+    // Settings form controls
+    ui.$(getConfig('selectors.themeSelect'))?.addEventListener('change', (e) => this.handleThemeSelect(e.target.value));
+    ui.$(getConfig('selectors.textSpeedSelect'))?.addEventListener('change', (e) => {
+      this.settings.textSpeed = e.target.value;
+      this.saveSettings();
+      this.applySettings();
+    });
+    ui.$(getConfig('selectors.animationsToggle'))?.addEventListener('change', (e) => {
+      this.settings.animations = e.target.checked;
+      this.saveSettings();
+      document.documentElement.style.setProperty('--duration-fast', e.target.checked ? '120ms' : '0ms');
+      document.documentElement.style.setProperty('--duration-normal', e.target.checked ? '200ms' : '0ms');
+      document.documentElement.style.setProperty('--duration-slow', e.target.checked ? '350ms' : '0ms');
+    });
+    ui.$(getConfig('selectors.autoSaveToggle'))?.addEventListener('change', (e) => {
+      this.settings.autoSave = e.target.checked;
+      this.saveSettings();
+    });
+
+    // Export/Import/Clear
+    ui.$(getConfig('selectors.exportBtn'))?.addEventListener('click', () => this.exportSave());
+    ui.$(getConfig('selectors.importBtn'))?.addEventListener('click', () => ui.$(getConfig('selectors.importFile'))?.click());
+    ui.$(getConfig('selectors.importFile'))?.addEventListener('change', (e) => {
+      if (e.target.files[0]) this.importSave(e.target.files[0]);
+      e.target.value = '';
+    });
+    ui.$(getConfig('selectors.clearBtn'))?.addEventListener('click', () => this.clearAllData());
+
+    // Menu modal
+    ui.$(getConfig('selectors.modalClose'))?.addEventListener('click', () => this.closeMenuModal());
+    ui.$(getConfig('selectors.menuBackdrop'))?.addEventListener('click', () => this.closeMenuModal());
+    ui.$$(getConfig('selectors.menuModal') + ' [data-screen]')?.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const screen = btn.dataset.screen;
+        if (screen === 'menu') this.startGame();
+        else ui.showScreen(getConfig(`selectors.screens.${screen}`));
+        this.closeMenuModal();
+      });
+    });
+    ui.$(getConfig('selectors.menuModal'))?.querySelector('#menu-export')?.addEventListener('click', () => this.exportSave());
+    ui.$(getConfig('selectors.menuModal'))?.querySelector('#menu-import')?.addEventListener('click', () => ui.$(getConfig('selectors.modalImportFile'))?.click());
+    ui.$(getConfig('selectors.modalImportFile'))?.addEventListener('change', (e) => {
+      if (e.target.files[0]) this.importSave(e.target.files[0]);
+      e.target.value = '';
+    });
+    ui.$(getConfig('selectors.menuModal'))?.querySelector('#menu-clear')?.addEventListener('click', () => this.clearAllData());
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // ESC: close modals, back to menu, close history
+      if (e.key === 'Escape') {
+        if (ui.$(getConfig('selectors.historyPanel'))?.classList.contains('open')) {
+          ui.toggleHistory(false);
+        } else if (ui.$(getConfig('selectors.menuModal'))?.open) {
+          this.closeMenuModal();
+        } else if (ui.$(getConfig('selectors.endingScreen'))?.classList.contains('visible')) {
+          // Don't close ending with ESC
+        } else if (!ui.$(getConfig('selectors.screens.menu'))?.classList.contains('active')) {
+          ui.showScreen(getConfig('selectors.screens.menu'));
         }
-        
-        const animate = () => {
-            if (!this.settings.animations) {
-                requestAnimationFrame(animate);
-                return;
-            }
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const style = getComputedStyle(document.documentElement);
-            const color = style.getPropertyValue('--accent-start').trim() || '#f59e0b';
-            
-            particles.forEach((p, i) => {
-                p.y -= p.speedY;
-                p.x += p.speedX;
-                
-                if (p.y < -10) {
-                    particles[i] = createParticle();
-                }
-                
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = color;
-                ctx.globalAlpha = p.opacity;
-                ctx.fill();
-            });
-            
-            ctx.globalAlpha = 1;
-            requestAnimationFrame(animate);
-        };
-        
-        resize();
-        window.addEventListener('resize', resize);
-        animate();
-    }
+      }
 
-    bindEvents() {
-        document.addEventListener('click', (e) => {
-            const action = e.target.closest('[data-action]')?.dataset.action;
-            if (!action) return;
-            
-            this.handleAction(action, e.target);
-        });
-
-        document.getElementById('text-speed')?.addEventListener('change', (e) => {
-            this.settings.textSpeed = e.target.value;
-            this.saveSettings();
-        });
-
-        document.getElementById('toggle-animations')?.addEventListener('click', (e) => {
-            this.settings.animations = !this.settings.animations;
-            this.saveSettings();
-            this.applySettings();
-        });
-    }
-
-    handleAction(action, target) {
-        const actions = {
-            'new-game': () => this.showScreen('screen-character'),
-            'continue': () => this.continueGame(),
-            'settings': () => this.openModal('modal-settings'),
-            'back': () => this.showScreen('screen-menu'),
-            'close-modal': () => this.closeAllModals(),
-            'start-adventure': () => this.startGame(),
-            'menu': () => this.openModal('modal-settings'),
-            'history': () => this.showHistory(),
-            'view-journey': () => this.showHistory(),
-            'select-character': () => this.selectCharacter(target.closest('.character-card')?.dataset.character),
-            'select-theme': () => this.selectTheme(target.dataset.theme),
-            'make-choice': () => this.makeChoice(parseInt(target.dataset.index))
-        };
-
-        actions[action]?.();
-    }
-
-    showScreen(screenId) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(screenId)?.classList.add('active');
-    }
-
-    openModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.add('active');
-            modal.setAttribute('aria-hidden', 'false');
+      // H: toggle history
+      if (e.key === 'h' || e.key === 'H') {
+        if (!e.target.matches('input, select, textarea')) {
+          e.preventDefault();
+          const panel = ui.$(getConfig('selectors.historyPanel'));
+          ui.toggleHistory(!panel?.classList.contains('open'));
         }
-    }
+      }
 
-    closeAllModals() {
-        document.querySelectorAll('.modal').forEach(m => {
-            m.classList.remove('active');
-            m.setAttribute('aria-hidden', 'true');
-        });
-    }
-
-    renderThemeOptions() {
-        const container = document.getElementById('theme-options');
-        if (!container) return;
-
-        container.innerHTML = Object.entries(THEMES).map(([key, theme]) => `
-            <button 
-                class="theme-btn ${this.settings.theme === key ? 'active' : ''}"
-                data-action="select-theme"
-                data-theme="${key}"
-                style="background: var(--theme-preview-bg)"
-            >
-                ${theme.icon} ${theme.name}
-            </button>
-        `).join('');
-    }
-
-    selectTheme(themeId) {
-        if (!THEMES[themeId]) return;
-        
-        this.settings.theme = themeId;
-        this.saveSettings();
-        this.applySettings();
-        this.renderThemeOptions();
-    }
-
-    renderCharacters() {
-        const container = document.getElementById('character-grid');
-        if (!container) return;
-
-        container.innerHTML = Object.entries(CHARACTERS).map(([key, char]) => `
-            <article 
-                class="character-card"
-                data-character="${key}"
-                data-action="select-character"
-                role="button"
-                tabindex="0"
-                aria-pressed="false"
-            >
-                <svg class="character-icon ${char.colorClass}" viewBox="0 0 24 24">
-                    ${char.iconPath}
-                </svg>
-                <h3>${char.name}</h3>
-                <p>${char.description}</p>
-                <div class="character-stats">
-                    ${Object.entries(char.stats).map(([stat, value]) => `
-                        <div class="stat-row">
-                            <span class="stat-label">${stat}</span>
-                            <div class="stat-bar">
-                                <div class="stat-fill" style="width: ${value * 10}%"></div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </article>
-        `).join('');
-    }
-
-    selectCharacter(characterId) {
-        if (!CHARACTERS[characterId]) return;
-        
-        this.selectedCharacter = characterId;
-        
-        document.querySelectorAll('.character-card').forEach(card => {
-            const isSelected = card.dataset.character === characterId;
-            card.classList.toggle('selected', isSelected);
-            card.setAttribute('aria-pressed', isSelected);
-        });
-
-        const startBtn = document.querySelector('[data-action="start-adventure"]');
-        if (startBtn) startBtn.disabled = false;
-    }
-
-    checkSavedGame() {
-        const saveData = this.storage.get('saveGame');
-        const continueBtn = document.querySelector('[data-action="continue"]');
-        
-        if (continueBtn) {
-            continueBtn.disabled = !saveData;
+      // M: open menu
+      if (e.key === 'm' || e.key === 'M') {
+        if (!e.target.matches('input, select, textarea')) {
+          e.preventDefault();
+          this.openMenuModal();
         }
-    }
+      }
 
-    startGame() {
-        if (!this.selectedCharacter) return;
-
-        const storyData = STORIES[this.currentStory];
-        this.engine = new StoryEngine(storyData, this.selectedCharacter);
-        
-        this.updateCharacterBadge();
-        this.showScreen('screen-game');
-        this.renderCurrentNode();
-
-        if (CONFIG.autoSave) {
-            this.saveGame();
+      // Number keys for choices (1-9)
+      if (e.key >= '1' && e.key <= '9') {
+        if (!e.target.matches('input, select, textarea') && ui.$(getConfig('selectors.screens.story'))?.classList.contains('active')) {
+          const choices = this.engine.getAvailableChoices();
+          const idx = parseInt(e.key) - 1;
+          if (choices[idx]) this.handleChoice(choices[idx].index);
         }
+      }
+    });
+
+    // Handle visibility change (pause particles when tab hidden)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.particles?.stop();
+      else this.particles?.start();
+    });
+  }
+
+  openMenuModal() {
+    const modal = ui.$(getConfig('selectors.menuModal'));
+    const backdrop = ui.$(getConfig('selectors.menuBackdrop'));
+    if (modal && backdrop) {
+      backdrop.hidden = false;
+      requestAnimationFrame(() => {
+        backdrop.classList.add('visible');
+        modal.showModal();
+      });
     }
+  }
 
-    continueGame() {
-        const saveData = this.storage.get('saveGame');
-        if (!saveData) return;
-
-        const storyData = STORIES[saveData.storyId];
-        this.engine = new StoryEngine(storyData, saveData.character);
-        this.engine.import(saveData);
-        this.selectedCharacter = saveData.character;
-
-        this.updateCharacterBadge();
-        this.showScreen('screen-game');
-        this.renderCurrentNode();
+  closeMenuModal() {
+    const modal = ui.$(getConfig('selectors.menuModal'));
+    const backdrop = ui.$(getConfig('selectors.menuBackdrop'));
+    if (modal && backdrop) {
+      modal.close();
+      backdrop.classList.remove('visible');
+      setTimeout(() => backdrop.hidden = true, getConfig('duration.normal'));
     }
-
-    saveGame() {
-        if (!this.engine) return;
-        
-        const saveData = this.engine.export();
-        saveData.storyId = this.currentStory;
-        this.storage.set('saveGame', saveData);
-    }
-
-    updateCharacterBadge() {
-        const char = CHARACTERS[this.selectedCharacter];
-        const badge = document.getElementById('character-badge');
-        
-        if (badge && char) {
-            badge.querySelector('.badge-icon').innerHTML = `
-                <svg class="${char.colorClass}" viewBox="0 0 24 24" width="24" height="24">
-                    ${char.iconPath}
-                </svg>
-            `;
-            badge.querySelector('.badge-name').textContent = char.name;
-        }
-    }
-
-    renderCurrentNode() {
-        const node = this.engine.getCurrentNode();
-        if (!node) return;
-
-        const textEl = document.getElementById('narrative-text');
-        const cursor = document.getElementById('typing-cursor');
-        const choicesContainer = document.getElementById('choices-container');
-
-        choicesContainer.innerHTML = '';
-        cursor.classList.remove('hidden');
-
-        const speed = CONFIG.textSpeed[this.settings.textSpeed];
-        
-        this.typeText(textEl, node.text, speed, () => {
-            cursor.classList.add('hidden');
-            this.renderChoices(node.choices);
-        });
-    }
-
-    typeText(element, text, speed, callback) {
-        if (speed === 0) {
-            element.textContent = text;
-            callback?.();
-            return;
-        }
-
-        element.textContent = '';
-        let i = 0;
-        
-        const type = () => {
-            if (i < text.length) {
-                element.textContent += text.charAt(i);
-                i++;
-                setTimeout(type, speed);
-            } else {
-                callback?.();
-            }
-        };
-        
-        type();
-    }
-
-    renderChoices(choices) {
-        const container = document.getElementById('choices-container');
-        if (!container || !choices?.length) {
-            if (this.engine.isEnding()) {
-                this.showEnding();
-            }
-            return;
-        }
-
-        container.innerHTML = choices.map((choice, index) => `
-            <button 
-                class="choice-btn"
-                data-action="make-choice"
-                data-index="${index}"
-            >
-                <span class="choice-text">${choice.text}</span>
-                ${choice.effect ? `<span class="choice-effect">${choice.effect}</span>` : ''}
-            </button>
-        `).join('');
-    }
-
-    makeChoice(index) {
-        const result = this.engine.choose(index);
-        if (!result) return;
-
-        if (result.effect) {
-            this.showEffectToast(result.effect);
-        }
-
-        if (CONFIG.autoSave) {
-            this.saveGame();
-        }
-
-        this.renderCurrentNode();
-    }
-
-    showEffectToast(effect) {
-        const toast = document.getElementById('effect-toast');
-        if (!toast) return;
-
-        toast.textContent = effect;
-        toast.classList.add('visible');
-
-        setTimeout(() => {
-            toast.classList.remove('visible');
-        }, 2000);
-    }
-
-    showEnding() {
-        const node = this.engine.getCurrentNode();
-        
-        document.getElementById('ending-title').textContent = node.title || 'The End';
-        document.getElementById('ending-text').textContent = node.text;
-        
-        this.storage.remove('saveGame');
-        this.showScreen('screen-ending');
-    }
-
-    showHistory() {
-        const history = this.engine?.getHistory() || [];
-        const container = document.getElementById('history-content');
-        
-        if (!container) return;
-
-        if (!history.length) {
-            container.innerHTML = '<p class="empty-state">No choices made yet.</p>';
-        } else {
-            container.innerHTML = history.map(entry => `
-                <div class="timeline-item">
-                    <p class="timeline-text">${entry.text}</p>
-                    <span class="timeline-choice">→ ${entry.choice}</span>
-                </div>
-            `).join('');
-        }
-
-        this.openModal('modal-history');
-    }
+  }
 }
 
+// Initialize app when DOM ready
 document.addEventListener('DOMContentLoaded', () => {
-    const app = new StoryForgeApp();
-    app.init();
+  const app = new StoryForgeApp();
+  app.init();
+  // Expose for debugging
+  window.StoryForge = app;
 });

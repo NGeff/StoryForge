@@ -1,78 +1,156 @@
+/**
+ * StoryForge - Theme System
+ * Three distinct themes + custom theme support
+ * Uses design tokens from tokens.css
+ */
+
+@import './tokens.css';
+
 /* ============================================
-   StoryForge - Theme System
-   Customize or add new themes here
+   FANTASY THEME (Default) - Deep indigo/navy with amber accent
    ============================================ */
-
-/* Fantasy Theme - Default */
 [data-theme="fantasy"] {
-    --bg-primary: #0f0a1e;
-    --bg-secondary: #1a1333;
-    --bg-gradient: linear-gradient(135deg, #0f0a1e 0%, #1e1245 50%, #0f0a1e 100%);
-    
-    --accent-start: #f59e0b;
-    --accent-end: #ef4444;
-    
-    --text-primary: #f3e8ff;
-    --text-secondary: #a78bfa;
-    
-    --card-bg: rgba(30, 18, 69, 0.85);
-    --border-color: rgba(167, 139, 250, 0.2);
-    
-    --glow-color: rgba(245, 158, 11, 0.3);
-    
-    --theme-preview-bg: linear-gradient(135deg, #1e1245, #0f0a1e);
+  --bg-deep: #06080e;
+  --bg-surface: #0c101a;
+  --bg-elevated: #141a2a;
+  --bg-hover: #1e293b;
+  --bg-gradient: linear-gradient(180deg, #06080e 0%, #0e1424 50%, #06080e 100%);
+
+  --border-subtle: #1e293b;
+  --border-default: #3a435e;
+
+  --accent-primary: #fbbf24;
+  --accent-primary-weak: #fcd34d;
+  --accent-secondary: #a78bfa;
+  --accent-tertiary: #34d399;
+
+  --char-glow: rgba(251, 191, 36, 0.22);
+  --char-glow-strong: rgba(251, 191, 36, 0.35);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --theme-preview-bg: linear-gradient(135deg, #0e1424 0%, #06080e 100%);
 }
 
-/* Dark Theme */
+[data-theme="fantasy"][data-character="knight"] { --char-accent: var(--accent-primary); --char-accent-weak: var(--accent-primary-weak); --char-glow: rgba(251, 191, 36, 0.25); }
+[data-theme="fantasy"][data-character="mage"]   { --char-accent: var(--accent-secondary); --char-accent-weak: #c4b5fd; --char-glow: rgba(167, 139, 250, 0.25); }
+[data-theme="fantasy"][data-character="rogue"]  { --char-accent: var(--accent-tertiary); --char-accent-weak: #6ee7b7; --char-glow: rgba(52, 211, 153, 0.25); }
+
+/* ============================================
+   DARK THEME - True black with crimson accent
+   ============================================ */
 [data-theme="dark"] {
-    --bg-primary: #09090b;
-    --bg-secondary: #18181b;
-    --bg-gradient: linear-gradient(135deg, #09090b 0%, #1c1c22 50%, #09090b 100%);
-    
-    --accent-start: #dc2626;
-    --accent-end: #991b1b;
-    
-    --text-primary: #fafafa;
-    --text-secondary: #a1a1aa;
-    
-    --card-bg: rgba(24, 24, 27, 0.9);
-    --border-color: rgba(63, 63, 70, 0.5);
-    
-    --glow-color: rgba(220, 38, 38, 0.2);
-    
-    --theme-preview-bg: linear-gradient(135deg, #1c1c22, #09090b);
+  --bg-deep: #000000;
+  --bg-surface: #09090b;
+  --bg-elevated: #18181b;
+  --bg-hover: #27272a;
+  --bg-gradient: linear-gradient(180deg, #000000 0%, #0a0a0f 50%, #000000 100%);
+
+  --border-subtle: #27272a;
+  --border-default: #3f3f46;
+
+  --accent-primary: #fb7185;
+  --accent-primary-weak: #fda4af;
+  --accent-secondary: #f97316;
+  --accent-tertiary: #22d3ee;
+
+  --char-glow: rgba(251, 113, 133, 0.2);
+  --char-glow-strong: rgba(251, 113, 133, 0.3);
+
+  --text-primary: #fafafa;
+  --text-secondary: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+
+  --theme-preview-bg: linear-gradient(135deg, #0a0a0f 0%, #000000 100%);
 }
 
-/* Celestial Theme */
+[data-theme="dark"][data-character="knight"] { --char-accent: var(--accent-primary); --char-accent-weak: var(--accent-primary-weak); --char-glow: rgba(251, 113, 133, 0.25); }
+[data-theme="dark"][data-character="mage"]   { --char-accent: var(--accent-secondary); --char-accent-weak: #fb923c; --char-glow: rgba(249, 115, 22, 0.25); }
+[data-theme="dark"][data-character="rogue"]  { --char-accent: var(--accent-tertiary); --char-accent-weak: #67e8f9; --char-glow: rgba(34, 211, 238, 0.25); }
+
+/* ============================================
+   CELESTIAL THEME - Teal/cyan with golden accent
+   ============================================ */
 [data-theme="celestial"] {
-    --bg-primary: #042f2e;
-    --bg-secondary: #0d3d3b;
-    --bg-gradient: linear-gradient(135deg, #042f2e 0%, #134e4a 50%, #042f2e 100%);
-    
-    --accent-start: #2dd4bf;
-    --accent-end: #06b6d4;
-    
-    --text-primary: #f0fdfa;
-    --text-secondary: #5eead4;
-    
-    --card-bg: rgba(13, 61, 59, 0.85);
-    --border-color: rgba(94, 234, 212, 0.2);
-    
-    --glow-color: rgba(45, 212, 191, 0.25);
-    
-    --theme-preview-bg: linear-gradient(135deg, #134e4a, #042f2e);
+  --bg-deep: #042f2e;
+  --bg-surface: #0d3d3b;
+  --bg-elevated: #134e4a;
+  --bg-hover: #145c58;
+  --bg-gradient: linear-gradient(180deg, #042f2e 0%, #084a48 50%, #042f2e 100%);
+
+  --border-subtle: #145c58;
+  --border-default: #1f7a75;
+
+  --accent-primary: #fde047;
+  --accent-primary-weak: #fef08a;
+  --accent-secondary: #67e8f9;
+  --accent-tertiary: #a3e635;
+
+  --char-glow: rgba(253, 224, 71, 0.22);
+  --char-glow-strong: rgba(253, 224, 71, 0.35);
+
+  --text-primary: #f0fdfa;
+  --text-secondary: #ccfbf1;
+  --text-muted: #5eead4;
+  --text-dim: #2dd4bf;
+
+  --theme-preview-bg: linear-gradient(135deg, #084a48 0%, #042f2e 100%);
 }
 
-/* Background gradient application */
+[data-theme="celestial"][data-character="knight"] { --char-accent: var(--accent-primary); --char-accent-weak: var(--accent-primary-weak); --char-glow: rgba(253, 224, 71, 0.25); }
+[data-theme="celestial"][data-character="mage"]   { --char-accent: var(--accent-secondary); --char-accent-weak: #a5f3fc; --char-glow: rgba(103, 232, 249, 0.25); }
+[data-theme="celestial"][data-character="rogue"]  { --char-accent: var(--accent-tertiary); --char-accent-weak: #bef264; --char-glow: rgba(163, 230, 53, 0.25); }
+
+/* ============================================
+   APPLY BACKGROUND GRADIENT TO BODY
+   ============================================ */
 body {
-    background: var(--bg-gradient);
-    background-attachment: fixed;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
 }
 
-/* Color utility classes for character icons */
-.color-amber { color: #f59e0b; }
-.color-violet { color: #8b5cf6; }
-.color-emerald { color: #10b981; }
-.color-rose { color: #f43f5e; }
-.color-cyan { color: #06b6d4; }
-.color-orange { color: #f97316; }
+/* ============================================
+   CUSTOM THEME SUPPORT (via CSS custom properties)
+   Users can define their own theme by setting these on :root or [data-theme="custom"]
+   ============================================ */
+[data-theme="custom"] {
+  /* These should be overridden by user CSS or inline styles */
+  --bg-deep: var(--custom-bg-deep, #06080e);
+  --bg-surface: var(--custom-bg-surface, #0c101a);
+  --bg-elevated: var(--custom-bg-elevated, #141a2a);
+  --bg-hover: var(--custom-bg-hover, #1e293b);
+  --bg-gradient: var(--custom-bg-gradient, linear-gradient(180deg, #06080e 0%, #0e1424 50%, #06080e 100%));
+  --border-subtle: var(--custom-border-subtle, #1e293b);
+  --border-default: var(--custom-border-default, #3a435e);
+  --accent-primary: var(--custom-accent-primary, #fbbf24);
+  --accent-primary-weak: var(--custom-accent-primary-weak, #fcd34d);
+  --accent-secondary: var(--custom-accent-secondary, #a78bfa);
+  --accent-tertiary: var(--custom-accent-tertiary, #34d399);
+  --char-glow: var(--custom-char-glow, rgba(251, 191, 36, 0.22));
+  --text-primary: var(--custom-text-primary, #f1f5f9);
+  --text-secondary: var(--custom-text-secondary, #cbd5e1);
+  --text-muted: var(--custom-text-muted, #94a3b8);
+  --theme-preview-bg: var(--custom-theme-preview-bg, linear-gradient(135deg, #0e1424 0%, #06080e 100%));
+}
+
+/* ============================================
+   THEME TRANSITION
+   ============================================ */
+*,
+*::before,
+*::after {
+  transition: background-color var(--duration-normal) var(--ease-out),
+              border-color var(--duration-normal) var(--ease-out),
+              color var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out);
+}
+
+/* Exclude particles and canvas from theme transition */
+#particles,
+#particles * {
+  transition: none !important;
+}

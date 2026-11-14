@@ -1,194 +1,172 @@
+/**
+ * StoryForge - Animations
+ * Minimal, purposeful motion. Respect prefers-reduced-motion.
+ */
+
+@import './tokens.css';
+
 /* ============================================
-   StoryForge - Animations & Transitions
+   ENTRANCE ANIMATIONS
    ============================================ */
 
-/* Typing cursor blink */
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-}
-
-/* Smooth element entry */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeInScale {
-    from {
-        opacity: 0;
-        transform: scale(0.9);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* Soft pulse for interactive elements */
-@keyframes pulse {
-    0%, 100% {
-        box-shadow: 0 0 0 0 var(--glow-color);
-    }
-    50% {
-        box-shadow: 0 0 20px 5px var(--glow-color);
-    }
-}
-
-/* Particle float animation */
-@keyframes float {
-    0%, 100% {
-        transform: translateY(100vh) rotate(0deg);
-        opacity: 0;
-    }
-    10% {
-        opacity: 0.6;
-    }
-    90% {
-        opacity: 0.6;
-    }
-    100% {
-        transform: translateY(-10vh) rotate(360deg);
-        opacity: 0;
-    }
-}
-
-/* Badge shine effect */
-@keyframes shine {
-    0% {
-        background-position: -100% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
-}
-
-/* Screen entrance */
-@keyframes screenEnter {
-    from {
-        opacity: 0;
-        transform: scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* Reusable animation classes */
-.animate-fade-in {
-    animation: fadeIn 0.5s ease forwards;
+/* Fade in up - for screen content */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in-up {
-    animation: fadeInUp 0.6s ease forwards;
+  animation: fade-in-up var(--duration-slow) var(--ease-out) forwards;
 }
 
-.animate-fade-in-scale {
-    animation: fadeInScale 0.4s ease forwards;
+/* Fade in - for modals, toasts */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.animate-pulse {
-    animation: pulse 2s infinite;
+.animate-fade-in { animation: fade-in var(--duration-normal) var(--ease-out); }
+
+/* Scale in - for seals, important reveals */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-/* Staggered animation delays */
-.delay-1 { animation-delay: 0.1s; }
-.delay-2 { animation-delay: 0.2s; }
-.delay-3 { animation-delay: 0.3s; }
-.delay-4 { animation-delay: 0.4s; }
-.delay-5 { animation-delay: 0.5s; }
+.animate-scale-in { animation: scale-in var(--duration-slow) var(--ease-spring) forwards; }
 
-/* Initial states for animated elements */
-.animate-on-enter {
-    opacity: 0;
+/* Slide in from right - for history panel */
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
-/* Choice button animations */
-.choice-btn {
-    animation: fadeInUp 0.4s ease backwards;
+.animate-slide-in-right { animation: slide-in-right var(--duration-slow) var(--ease-out) forwards; }
+
+/* Slide in from bottom - for mobile history sheet */
+@keyframes slide-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
-.choice-btn:nth-child(1) { animation-delay: 0.1s; }
-.choice-btn:nth-child(2) { animation-delay: 0.2s; }
-.choice-btn:nth-child(3) { animation-delay: 0.3s; }
-.choice-btn:nth-child(4) { animation-delay: 0.4s; }
+.animate-slide-in-bottom { animation: slide-in-bottom var(--duration-slow) var(--ease-out) forwards; }
 
-/* Character card animations */
-.character-card {
-    animation: fadeInScale 0.5s ease backwards;
+/* ============================================
+   INTERACTION ANIMATIONS
+   ============================================ */
+
+/* Button press */
+@keyframes press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.96); }
+  100% { transform: scale(1); }
 }
 
-.character-card:nth-child(1) { animation-delay: 0.1s; }
-.character-card:nth-child(2) { animation-delay: 0.2s; }
-.character-card:nth-child(3) { animation-delay: 0.3s; }
+.animate-press { animation: press var(--duration-fast) var(--ease-out); }
 
-/* Ending screen animations */
-.ending-badge {
-    animation: fadeInScale 0.8s ease forwards;
+/* Choice selection feedback */
+@keyframes choice-select {
+  0% { border-color: var(--border-subtle); box-shadow: none; }
+  50% { border-color: var(--char-accent); box-shadow: var(--shadow-glow); }
+  100% { border-color: var(--char-accent); box-shadow: var(--shadow-glow); }
 }
 
-.ending-title {
-    animation: fadeInUp 0.6s ease 0.3s forwards;
-    opacity: 0;
+.animate-choice-select { animation: choice-select var(--duration-normal) var(--ease-out) forwards; }
+
+/* Typing indicator pulse */
+@keyframes typing-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
 }
 
-.ending-text {
-    animation: fadeInUp 0.6s ease 0.5s forwards;
-    opacity: 0;
+.typing-indicator { animation: typing-pulse 1.5s ease-in-out infinite; }
+
+/* ============================================
+   PARTICLE ANIMATIONS (for canvas)
+   ============================================ */
+/* These are applied via JS to canvas particles */
+
+/* Float up and fade */
+@keyframes particle-float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
 }
 
-.ending-actions {
-    animation: fadeInUp 0.6s ease 0.7s forwards;
-    opacity: 0;
+/* Subtle drift */
+@keyframes particle-drift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(30px); }
+  100% { transform: translateX(0); }
 }
 
-/* Logo glow effect */
-.logo {
-    animation: pulse 3s infinite;
+/* ============================================
+   STAT COUNTER
+   ============================================ */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Screen transitions */
-.screen {
-    transition: opacity 0.5s ease, visibility 0.5s ease, transform 0.5s ease;
+.animate-count-up { animation: count-up var(--duration-normal) var(--ease-out) forwards; }
+
+/* ============================================
+   ACHIEVEMENT UNLOCK
+   ============================================ */
+@keyframes achievement-unlock {
+  0% { transform: translateX(120%) scale(0.9); opacity: 0; }
+  15% { transform: translateX(0) scale(1); opacity: 1; }
+  85% { transform: translateX(0) scale(1); opacity: 1; }
+  100% { transform: translateX(120%) scale(0.9); opacity: 0; }
 }
 
-.screen.active {
-    animation: screenEnter 0.5s ease;
+.animate-achievement { animation: achievement-unlock 4s var(--ease-out) forwards; }
+
+/* ============================================
+   ENDING SEAL REVEAL
+   ============================================ */
+@keyframes seal-reveal {
+  0% { transform: rotate(-180deg) scale(0.2); opacity: 0; filter: blur(8px); }
+  60% { transform: rotate(12deg) scale(1.05); opacity: 1; filter: blur(0); }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; filter: blur(0); }
 }
 
-/* Hover lift effect */
-.lift-on-hover {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.animate-seal-reveal { animation: seal-reveal 1.2s var(--ease-spring) forwards; }
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-slide-in-right,
+  .animate-slide-in-bottom,
+  .animate-press,
+  .animate-choice-select,
+  .typing-indicator,
+  .animate-count-up,
+  .animate-achievement,
+  .animate-seal-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Disable all transitions */
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
 }
 
-.lift-on-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
-
-/* Disable animations when preferred */
-[data-reduce-motion="true"] *,
-[data-reduce-motion="true"] *::before,
-[data-reduce-motion="true"] *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-}
+/* ============================================
+   UTILITY: Delay classes for staggered entrances
+   ============================================ */
+.delay-1 { animation-delay: 50ms; }
+.delay-2 { animation-delay: 100ms; }
+.delay-3 { animation-delay: 150ms; }
+.delay-4 { animation-delay: 200ms; }
+.delay-5 { animation-delay: 250ms; }
+.delay-6 { animation-delay: 300ms; }

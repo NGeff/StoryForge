@@ -1,183 +1,258 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="fantasy">
+<html lang="pt-BR" data-theme="fantasy" data-character="knight">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="StoryForge - Motor de Narrativas Interativas. Crie e jogue histórias ramificadas imersivas.">
-    <meta name="author" content="StoryForge">
-    
-    <meta property="og:title" content="StoryForge - Motor de Narrativas Interativas">
-    <meta property="og:description" content="Crie e jogue histórias ramificadas imersivas com sistema de temas, personagens e conquistas.">
-    <meta property="og:type" content="website">
-    
-    <title>StoryForge | Interactive Storytelling Engine</title>
-    
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/themes.css">
-    <link rel="stylesheet" href="css/animations.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StoryForge — Interactive Narrative Engine. Create and play immersive branching stories with themes, characters, and achievements.">
+  <meta name="author" content="StoryForge">
+  <meta name="theme-color" content="#06080e">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="StoryForge | Interactive Narrative Engine">
+  <meta property="og:description" content="Create immersive branching stories with themes, characters, and achievements.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/og-image.png">
+
+  <title>StoryForge | Interactive Narrative Engine</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="css/main.css">
+  <link rel="stylesheet" href="css/main.css">
+
+  <!-- JSON-LD structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "StoryForge",
+    "description": "Interactive Narrative Engine for branching stories",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
-    <div id="app">
-        <canvas id="particles" aria-hidden="true"></canvas>
+  <div id="app">
+    <!-- Particle canvas (background atmosphere) -->
+    <canvas id="particles" aria-hidden="true"></canvas>
 
-        <section id="screen-menu" class="screen active">
-            <div class="menu-container">
-                <div class="logo-wrapper">
-                    <svg class="logo" viewBox="0 0 100 100" aria-label="StoryForge Logo">
-                        <defs>
-                            <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" style="stop-color:var(--accent-start)"/>
-                                <stop offset="100%" style="stop-color:var(--accent-end)"/>
-                            </linearGradient>
-                        </defs>
-                        <path fill="url(#logo-gradient)" d="M50 5L90 25v50L50 95 10 75V25L50 5zm0 10L20 30v40l30 15 30-15V30L50 15z"/>
-                        <path fill="url(#logo-gradient)" d="M50 30l20 10v20L50 70 30 60V40l20-10zm0 8l-12 6v12l12 6 12-6V44l-12-6z"/>
-                    </svg>
-                    <h1 class="title">StoryForge</h1>
-                    <p class="subtitle">Interactive Storytelling Engine</p>
-                </div>
+    <!-- Game Header (fixed) -->
+    <header class="game-header" role="banner">
+      <div class="header-left">
+        <button class="btn-icon settings-btn" id="menu-btn" aria-label="Abrir menu principal" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+        </button>
+        <svg class="header-logo" viewBox="0 0 100 100" aria-hidden="true"><use href="assets/logo.svg#logo"></use></svg>
+      </div>
+      <div class="header-center">
+        <h1 class="type-h3" style="display:none;">StoryForge</h1>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon theme-toggle" id="theme-toggle" aria-label="Alternar tema" title="Tema">
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <button class="btn-icon settings-btn" id="settings-btn" aria-label="Configurações" title="Configurações">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
 
-                <nav class="menu-actions">
-                    <button class="btn btn-primary" data-action="new-game">
-                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                       New Adventure
-                    </button>
-                    <button class="btn btn-secondary" data-action="continue" disabled>
-                        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
-                        Continue
-                    </button>
-                    <button class="btn btn-ghost" data-action="settings">
-                        <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                        Settings
-                    </button>
-                </nav>
+    <!-- Main Content -->
+    <main class="main-content" role="main" id="main-content">
+      <!-- Screen: Main Menu -->
+      <section id="screen-menu" class="screen active" aria-label="Menu principal">
+        <div class="menu-hero">
+          <div class="hero-badge">Narrativa Interativa</div>
+          <div class="logo-wrapper" style="margin:0 auto var(--space-6); filter:drop-shadow(0 0 28px var(--char-glow));">
+            <svg class="logo" viewBox="0 0 100 100" width="140" height="140" aria-label="StoryForge Logo"><use href="assets/logo.svg#logo"></use></svg>
+          </div>
+          <h1 class="type-display" style="margin:0 0 var(--space-3); letter-spacing:var(--tracking-tight);">StoryForge</h1>
+          <p class="type-body-lg" style="color:var(--text-secondary); max-width:var(--max-width-narrative); margin:0 auto var(--space-10); line-height:var(--leading-relaxed);">Crie e jogue histórias ramificadas. Escolha um personagem, faça escolhas com consequências e alcance finais únicos.</p>
 
-                <footer class="menu-footer">
-                    <span class="version">v1.0.0</span>
-                </footer>
-            </div>
-        </section>
+          <!-- Character Selection -->
+          <div class="menu-section">
+            <h3 class="type-h3" style="margin:0 0 var(--space-4); text-align:center;">Escolha seu personagem</h3>
+            <div class="character-grid" id="character-grid" role="group" aria-label="Personagens disponíveis"></div>
+          </div>
 
-        <section id="screen-character" class="screen">
-            <header class="screen-header">
-                <button class="btn-back" data-action="back" aria-label="Voltar">
-                    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                </button>
-                <h2>Choose Your Character</h2>
-            </header>
+          <!-- Theme Selection -->
+          <div class="menu-section" style="margin-top:var(--space-10);">
+            <h3 class="type-h3" style="margin:0 0 var(--space-3); text-align:center;">Tema visual</h3>
+            <div class="theme-grid" id="theme-grid" role="group" aria-label="Temas visuais"></div>
+          </div>
 
-            <div id="character-grid" class="character-grid">
-            </div>
+          <!-- Start Button -->
+          <button class="btn btn-primary btn-lg" id="start-btn" disabled style="margin-top:var(--space-8); width:100%; max-width:340px;">
+            <span>Iniciar Aventura</span>
+            <svg class="choice-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
 
-            <button class="btn btn-primary btn-start" data-action="start-adventure" disabled>
-                Start Adventure 
-                <svg class="btn-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-        </section>
-
-        <section id="screen-game" class="screen">
-            <header class="game-header">
-                <button class="btn-icon-only" data-action="menu" aria-label="Menu">
-                    <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-                </button>
-                
-                <div id="character-badge" class="character-badge">
-                    <span class="badge-icon"></span>
-                    <span class="badge-name"></span>
-                </div>
-
-                <button class="btn-icon-only" data-action="history" aria-label="Histórico">
-                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </button>
-            </header>
-
-            <main class="game-content">
-                <div class="narrative-card">
-                    <p id="narrative-text" class="narrative-text"></p>
-                    <span id="typing-cursor" class="typing-cursor" aria-hidden="true"></span>
-                </div>
-
-                <div id="choices-container" class="choices-container">
-                </div>
-            </main>
-
-            <div id="effect-toast" class="effect-toast" aria-live="polite"></div>
-        </section>
-
-        <section id="screen-ending" class="screen">
-            <div class="ending-container">
-                <div class="ending-badge">
-                    <svg class="ending-icon" viewBox="0 0 24 24">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                    </svg>
-                </div>
-                <h2 id="ending-title" class="ending-title"></h2>
-                <p id="ending-text" class="ending-text"></p>
-                
-                <div class="ending-actions">
-                    <button class="btn btn-primary" data-action="new-game">
-                        Nova Aventura
-                    </button>
-                    <button class="btn btn-secondary" data-action="view-journey">
-                        View Full Journey 
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <div id="modal-settings" class="modal" aria-hidden="true">
-            <div class="modal-backdrop" data-action="close-modal"></div>
-            <div class="modal-content" role="dialog" aria-labelledby="settings-title">
-                <header class="modal-header">
-                    <h3 id="settings-title">Settings</h3>
-                    <button class="btn-close" data-action="close-modal" aria-label="Fechar">
-                        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                    </button>
-                </header>
-                
-                <div class="modal-body">
-                    <div class="setting-group">
-                        <label class="setting-label">Visual Theme</label>
-                        <div id="theme-options" class="theme-options">
-                        </div>
-                    </div>
-
-                    <div class="setting-group">
-                        <label class="setting-label" for="text-speed">Text Speed</label>
-                        <select id="text-speed" class="setting-select">
-                            <option value="slow">Slow</option>
-                            <option value="normal" selected>Normal</option>
-                            <option value="fast">Fast</option>
-                            <option value="instant">Snapshot</option>
-                        </select>
-                    </div>
-
-                    <div class="setting-group">
-                        <label class="setting-label">Animations</label>
-                        <button id="toggle-animations" class="toggle active" aria-pressed="true">
-                            <span class="toggle-slider"></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+          <p class="type-xs" style="margin-top:var(--space-8); color:var(--text-dim); text-align:center;">Progresso salvo automaticamente no navegador.</p>
         </div>
+      </section>
 
-        <div id="modal-history" class="modal" aria-hidden="true">
-            <div class="modal-backdrop" data-action="close-modal"></div>
-            <div class="modal-content modal-large" role="dialog" aria-labelledby="history-title">
-                <header class="modal-header">
-                    <h3 id="history-title">Your Journey</h3>
-                    <button class="btn-close" data-action="close-modal" aria-label="Fechar">
-                        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                    </button>
-                </header>
-                <div id="history-content" class="modal-body history-timeline">
-                </div>
+      <!-- Screen: Story Play -->
+      <section id="screen-story" class="screen" aria-label="História" hidden>
+        <article class="narrative-card" id="narrative-card">
+          <div class="narrative-text-container" id="narrative-text" aria-live="polite" aria-atomic="true"></div>
+        </article>
+        <div class="choices-container" id="choices-container" role="group" aria-label="Escolhas disponíveis"></div>
+      </section>
+
+      <!-- Screen: Settings -->
+      <section id="screen-settings" class="screen" aria-label="Configurações" hidden>
+        <div class="settings-panel">
+          <h2 class="type-h1" style="margin-bottom:var(--space-8); text-align:center;">Configurações</h2>
+
+          <div class="settings-section">
+            <h3 class="settings-title">Aparência</h3>
+            <div class="setting-row">
+              <div>
+                <label class="setting-label" for="theme-select">Tema</label>
+                <p class="setting-desc">Altera a paleta de cores da interface</p>
+              </div>
+              <select class="select setting-control" id="theme-select" aria-label="Selecionar tema">
+                <option value="fantasy">Fantasia</option>
+                <option value="dark">Escuro</option>
+                <option value="celestial">Celestial</option>
+              </select>
             </div>
+          </div>
+
+          <div class="settings-section">
+            <h3 class="settings-title">Jogabilidade</h3>
+            <div class="setting-row">
+              <div>
+                <label class="setting-label" for="text-speed">Velocidade do texto</label>
+                <p class="setting-desc">Controla a animação de digitação</p>
+              </div>
+              <select class="select setting-control" id="text-speed" aria-label="Velocidade do texto">
+                <option value="instant">Instantâneo</option>
+                <option value="fast">Rápido</option>
+                <option value="normal" selected>Normal</option>
+                <option value="slow">Lento</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label class="setting-label" for="animations-toggle">Animações</label>
+                <p class="setting-desc">Ativa/desativa transições e efeitos visuais</p>
+              </div>
+              <label class="toggle setting-control">
+                <input type="checkbox" id="animations-toggle" checked aria-label="Ativar animações">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label class="setting-label" for="auto-save-toggle">Salvamento automático</label>
+                <p class="setting-desc">Salva progresso automaticamente a cada escolha</p>
+              </div>
+              <label class="toggle setting-control">
+                <input type="checkbox" id="auto-save-toggle" checked aria-label="Salvamento automático">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3 class="settings-title">Dados</h3>
+            <div style="display:flex; gap:var(--space-3); flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="export-btn">Exportar Save</button>
+              <button class="btn btn-secondary" id="import-btn">Importar Save</button>
+              <button class="btn btn-danger" id="clear-btn">Limpar Tudo</button>
+            </div>
+            <input type="file" id="import-file" accept=".json" hidden>
+          </div>
+
+          <div class="settings-section">
+            <h3 class="settings-title">Sobre</h3>
+            <p class="type-sm" style="color:var(--text-muted);">StoryForge v1.0.0 — Zero dependências, roda offline.<br>Código aberto em <a href="https://github.com/NGeff/StoryForge" target="_blank" rel="noopener" style="color:var(--char-accent);">GitHub</a>.</p>
+          </div>
         </div>
+      </section>
+
+      <!-- Screen: Achievements -->
+      <section id="screen-achievements" class="screen" aria-label="Conquistas" hidden>
+        <div class="settings-panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-8);">
+            <h2 class="type-h1" style="margin:0;">Conquistas</h2>
+            <p class="type-sm" id="achievement-progress" style="color:var(--text-muted);">0 / 0</p>
+          </div>
+          <div id="achievements-list" class="card" style="max-height:60vh; overflow:auto;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- History Panel (side/bottom sheet) -->
+    <aside class="history-panel" id="history-panel" aria-label="Histórico da jornada" role="complementary">
+      <div class="history-header">
+        <h3 class="history-title">Jornada</h3>
+        <button class="history-close" id="history-close" aria-label="Fechar histórico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="history-list" id="history-list" aria-live="polite"></div>
+    </aside>
+
+    <!-- History Toggle Button -->
+    <button class="history-toggle" id="history-toggle" aria-label="Abrir histórico da jornada" title="Histórico (H)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+    </button>
+
+    <!-- Ending Screen (modal-like) -->
+    <div class="ending-screen" id="ending-screen" role="dialog" aria-modal="true" aria-label="Final da história" hidden>
+      <svg class="ending-seal" id="ending-seal" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="seal-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--char-accent)"/>
+            <stop offset="100%" stop-color="var(--char-accent-weak)"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="90" fill="none" stroke="url(#seal-gradient)" stroke-width="4"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="url(#seal-gradient)" stroke-width="2" stroke-dasharray="8 4"/>
+        <text x="100" y="110" text-anchor="middle" font-family="Cinzel, serif" font-size="28" font-weight="700" fill="url(#seal-gradient)" id="seal-text">FIM</text>
+      </svg>
+      <h2 class="ending-title" id="ending-title"></h2>
+      <p class="ending-text" id="ending-text"></p>
+      <button class="ending-btn" id="new-adventure-btn">Nova Aventura</button>
     </div>
 
-    <script type="module" src="js/app.js"></script>
+    <!-- Transition Overlay -->
+    <div class="transition-overlay" id="transition-overlay" role="status" aria-live="polite" aria-label="Carregando" hidden>
+      <div class="transition-spinner" aria-hidden="true"></div>
+      <p class="transition-text" id="transition-text">Carregando...</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Menu Modal (mobile) -->
+    <div class="modal-backdrop" id="menu-backdrop" hidden></div>
+    <dialog class="modal" id="menu-modal" aria-label="Menu principal">
+      <div class="modal-header">
+        <h3 class="modal-title">Menu</h3>
+        <button class="modal-close" id="modal-close" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="modal-body">
+        <nav style="display:flex; flex-direction:column; gap:var(--space-2);">
+          <button class="btn btn-secondary" data-screen="menu" style="justify-content:flex-start; text-align:left;">Continuar</button>
+          <button class="btn btn-secondary" data-screen="settings" style="justify-content:flex-start; text-align:left;">Configurações</button>
+          <button class="btn btn-secondary" data-screen="achievements" style="justify-content:flex-start; text-align:left;">Conquistas</button>
+          <div class="divider">Dados</div>
+          <button class="btn btn-secondary" id="menu-export" style="justify-content:flex-start; text-align:left;">Exportar Save</button>
+          <button class="btn btn-secondary" id="menu-import" style="justify-content:flex-start; text-align:left;">Importar Save</button>
+          <button class="btn btn-danger" id="menu-clear" style="justify-content:flex-start; text-align:left;">Limpar Tudo</button>
+        </nav>
+      </div>
+    </dialog>
+
+    <!-- Import File Input (hidden) -->
+    <input type="file" id="modal-import-file" accept=".json" hidden>
+  </div>
+
+  <!-- Main JS Module -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

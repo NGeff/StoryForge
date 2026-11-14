@@ -6,16 +6,15 @@
 
 <p align="center">
   <strong>Interactive Narrative Engine</strong><br>
-  Create immersive branching stories with themes, characters, and achievements
+  Create and play immersive branching stories with themes, characters, and achievements
 </p>
 
 <p align="center">
   <a href="#features">Features</a> •
-  <a href="#demo">Demo</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#configuration">Configuration</a> •
-  <a href="#creating-stories">Creating Stories</a> •
-  <a href="#api">API</a> •
+  <a href="#demo">Live Demo</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#customization">Customization</a> •
   <a href="#contributing">Contributing</a>
 </p>
 
@@ -23,300 +22,199 @@
 
 ## Features
 
-- **Branching Narrative System** — Create stories with multiple paths and endings
-- **Customizable Characters** — Define classes, attributes, and unique abilities
-- **Visual Themes** — Three included themes (Fantasy, Dark, Celestial) + custom theme support
-- **Achievement System** — Unlock achievements based on player choices
-- **Effects & Consequences** — Each choice can modify attributes and unlock paths
-- **Journey History** — View all decisions made during the adventure
-- **Local Persistence** — Progress automatically saved in browser
-- **Fully Responsive** — Optimized experience for desktop and mobile devices
-- **Zero Dependencies** — Vanilla JavaScript, no external frameworks
-- **Accessibility** — Keyboard navigation and screen reader support
+- **Three Distinct Character Arcs** — Knight, Mage, and Rogue each with 8 unique endings (24 total)
+- **Meaningful Choices** — Every decision modifies stats, unlocks flags, or grants items that gate future options
+- **Three Visual Themes** — Fantasy (deep indigo/amber), Dark (true black/crimson), Celestial (teal/gold) — fully customizable via CSS custom properties
+- **Achievement System** — 26 achievements across endings, meta-goals, and speed runs
+- **Journey History** — Timeline of every choice with timestamps, accessible via side panel (desktop) or bottom sheet (mobile)
+- **Persistent Saves** — LocalStorage with export/import JSON for backup or sharing
+- **Typing Effect** — Configurable speed (instant to slow), respects `prefers-reduced-motion`
+- **Atmospheric Particles** — Theme-reactive canvas background, paused when tab hidden
+- **Zero Dependencies** — Vanilla ES modules, no framework, ~15KB gzipped
+- **Fully Responsive** — Mobile-first, works from 320px to 4K
+- **Accessible** — Semantic HTML, keyboard navigation, ARIA labels, focus management, reduced motion support
+- **Offline-Capable** — Service worker ready, runs entirely in browser
 
-## Demo
+---
 
-🎮 **[Play Online Demo](https://ngeff.github.io/storyforge)**
+## Live Demo
 
-<p align="center">
-  <img src="assets/screenshot-menu.png" alt="Main Menu" width="400">
-  <img src="assets/screenshot-gameplay.png" alt="Gameplay" width="400">
-</p>
+**[Play StoryForge →](https://ngeff.github.io/StoryForge/)** (GitHub Pages)
 
-## Installation
-
-### Option 1: Direct Clone
+Or run locally:
 
 ```bash
-git clone https://github.com/ngeff/storyforge.git
-cd storyforge
+git clone https://github.com/NGeff/StoryForge.git
+cd StoryForge
+npm install
+npm run dev
+# Open http://localhost:8000
 ```
 
-Open `index.html` in your browser or use a local server:
+---
 
+## Quick Start
+
+### Prerequisites
+- Node.js 18+
+- npm/pnpm/yarn
+
+### Development
 ```bash
-# Python 3
-python -m http.server 8000
-
-# Node.js
-npx serve
+npm install          # Install esbuild
+npm run dev          # Build + start dev server at localhost:8000
 ```
 
-### Option 2: GitHub Pages
+### Production Build
+```bash
+npm run build        # Outputs to /dist (minified JS, CSS, optimized HTML)
+npm run preview      # Serve /dist locally
+```
 
-1. Fork this repository
-2. Go to **Settings** → **Pages**
-3. Select branch `main` and folder `/ (root)`
-4. Access at `https://yourusername.github.io/storyforge`
+### Deploy
+The `dist/` folder is a complete static site. Deploy to:
+- GitHub Pages
+- Netlify / Vercel / Cloudflare Pages
+- Any static hosting
 
-## Project Structure
+---
+
+## Architecture
 
 ```
-storyforge/
-├── index.html              # Application entry point
+StoryForge/
+├── index.html           # Semantic HTML5, accessibility-first
 ├── css/
-│   ├── main.css            # Core styles and layout
-│   ├── themes.css          # Visual theme definitions
-│   └── animations.css      # Keyframes and transitions
+│   ├── main.css         # Entry point (imports all modules)
+│   ├── tokens.css       # Design tokens: color, type, spacing, motion
+│   ├── base.css         # Reset, base styles, utilities
+│   ├── typography.css   # Font faces, type scale, narrative classes
+│   ├── layout.css       # Screen structure, components, panels
+│   ├── components.css   # Reusable UI: buttons, cards, modals, forms
+│   ├── themes.css       # 3 themes + custom theme support
+│   └── animations.css   # Minimal, purposeful motion
 ├── js/
-│   ├── app.js              # Initialization and orchestration
-│   ├── engine.js           # Narrative engine (core)
-│   ├── ui.js               # DOM manipulation and rendering
-│   ├── storage.js          # Persistence and save management
+│   ├── config.js        # Centralized configuration
+│   ├── storage.js       # Persistence (localStorage + memory fallback, import/export)
+│   ├── engine.js        # Narrative engine: state, conditions, effects, history
+│   ├── ui.js            # Rendering, DOM, particles, toasts, achievements
+│   ├── app.js           # App bootstrap, event binding, game loop
 │   └── data/
-│       └── stories.js      # Story and character data
+│       └── stories.js   # Characters, nodes, choices, achievements
+├── scripts/
+│   └── build.mjs        # esbuild bundler (JS + CSS), asset copy
 ├── assets/
-│   ├── logo.svg            # Project logo
-│   └── icons/              # Character SVG icons
-└── README.md
+│   └── logo.svg         # Brand logo (inline SVG with gradients)
+├── package.json
+└── .gitignore
 ```
 
-## Configuration
+### Module Responsibilities
 
-### Global Settings
+| Module | Role |
+|--------|------|
+| `config.js` | Single source of truth for all tunable values |
+| `storage.js` | Persistence abstraction, import/export, migration |
+| `engine.js` | Pure logic: state machine, condition evaluation, effect application |
+| `ui.js` | All DOM manipulation, rendering, particle system |
+| `app.js` | Orchestration: wiring engine ↔ UI, event handlers, keyboard shortcuts |
 
-Edit `js/app.js` to modify default behaviors:
+---
 
-```javascript
-const CONFIG = {
-    defaultTheme: 'fantasy',      // Initial theme: fantasy | dark | celestial
-    textSpeed: 30,                // Typing speed (ms per character)
-    enableAnimations: true,       // Enable/disable animations
-    enableSound: false,           // Reserved for future implementation
-    autoSave: true,               // Automatically save progress
-    saveSlots: 3                  // Number of available save slots
-};
-```
+## Customization
 
-### Creating Custom Themes
+### Add a New Character
+1. Add entry to `CHARACTERS` in `js/data/stories.js` with `iconPath` (SVG path) and `stats`
+2. Add corresponding node tree under `nodes.{characterId}` with same structure
+3. Add ending achievements in `achievements` array with `character` field
 
-Add new themes in `css/themes.css`:
-
+### Add a New Theme
 ```css
+/* In css/themes.css or your own CSS loaded after */
 [data-theme="mytheme"] {
-    --bg-primary: #1a1a2e;
-    --bg-secondary: #16213e;
-    --accent-start: #e94560;
-    --accent-end: #ff6b6b;
-    --text-primary: #eaeaea;
-    --text-secondary: #a0a0a0;
-    --card-bg: rgba(22, 33, 62, 0.9);
-    --border-color: rgba(255, 255, 255, 0.1);
+  --bg-deep: #your-color;
+  --bg-surface: #your-color;
+  --bg-elevated: #your-color;
+  --accent-primary: #your-accent;
+  --accent-secondary: #your-accent-2;
+  --accent-tertiary: #your-accent-3;
+  --char-glow: rgba(...);
+  --text-primary: #your-text;
+  --theme-preview-bg: linear-gradient(...);
 }
 ```
+Then add to `THEMES` in `js/data/stories.js`.
 
-Register the theme in `js/data/stories.js`:
-
-```javascript
-export const THEMES = {
-    // ... existing themes
-    mytheme: {
-        id: 'mytheme',
-        name: 'My Theme',
-        icon: '🎨'
-    }
-};
+### Modify Typing Speed
+```js
+// In config.js or at runtime
+CONFIG.textSpeed.custom = 25; // ms per char
 ```
 
-## Creating Stories
+### Create Custom Stories
+Replace `STORIES.default` entirely or add new keys. Each story needs:
+- `meta` (title, description, version)
+- `characters` (can reuse or override)
+- `nodes` (per-character node trees)
+- `achievements` (array of achievement defs)
 
-### Story Structure
+---
 
-Each story is defined as an object with connected nodes:
+## Keyboard Shortcuts
 
-```javascript
-export const STORIES = {
-    my_story: {
-        // Metadata
-        meta: {
-            title: 'Adventure Title',
-            description: 'A brief description',
-            author: 'Your Name',
-            version: '1.0.0'
-        },
-        
-        // Available characters
-        characters: {
-            warrior: {
-                name: 'Warrior',
-                description: 'Raw strength and courage',
-                icon: 'sword',               // Icon identifier
-                iconPath: '<path d="..."/>',  // SVG path (required)
-                colorClass: 'color-amber',    // CSS color class
-                stats: { strength: 8, agility: 5, magic: 2 }
-            }
-        },
-        
-        // Narrative nodes
-        nodes: {
-            start: {
-                text: 'The narrative text appears here...',
-                choices: [
-                    { 
-                        text: 'First choice',
-                        next: 'next_node',
-                        effect: { reputation: +5 },
-                        condition: null  // Optional: display condition
-                    },
-                    {
-                        text: 'Second choice',
-                        next: 'another_node',
-                        effect: { gold: -10 }
-                    }
-                ]
-            },
-            
-            next_node: {
-                text: 'Story continues...',
-                choices: [/* ... */]
-            },
-            
-            good_ending: {
-                text: 'You won! Congratulations.',
-                ending: true,
-                title: 'The Victorious Hero',
-                achievement: 'hero_ending'
-            }
-        },
-        
-        // Unlockable achievements
-        achievements: {
-            hero_ending: {
-                name: 'Legendary Hero',
-                description: 'Complete the story with the heroic ending',
-                icon: '🏆'
-            }
-        }
-    }
-};
-```
+| Key | Action |
+|-----|--------|
+| `1–9` | Select choice by number |
+| `H` | Toggle history panel |
+| `M` | Open menu |
+| `Esc` | Close modal / back to menu / close history |
+| `Tab` | Navigate focusable elements |
+| `Enter` / `Space` | Activate focused button |
 
-### Character Icons
+---
 
-Character icons are **required**. Each character must include:
+## Design Philosophy
 
-- `iconPath`: SVG path data for the icon (required)
-- `colorClass`: CSS class for icon color (required)
+> **Text is the hero.** No decorative illustrations, no hero images. The narrative *is* the visual. Typography carries the atmosphere.
 
-Example:
-```javascript
-warrior: {
-    name: 'Warrior',
-    iconPath: '<path fill="none" stroke="currentColor" stroke-width="1.5" d="M14.5 17.5L3 6V3h3l11.5 11.5..."/>',
-    colorClass: 'color-amber',
-    // ...
-}
-```
+- **One accent per character** — Knight=amber, Mage=violet, Rogue=emerald. The accent appears only on that character's badge, choice highlights, and ending seal.
+- **Particles = atmosphere, not decoration** — Subtle, theme-colored, respect `prefers-reduced-motion`.
+- **Choices show consequence preview** — Effect pills render before clicking. Player sees mechanical weight.
+- **History = timeline, not log** — Vertical line with dots. Collapsed by default on mobile.
+- **No "gamey" chrome** — No XP bars, health meters, coin counters. Stats exist only on character select.
+- **Endings get a seal** — Full-screen, centered, animated once. Title in Cinzel. One "New Adventure" button.
+- **Reduced motion = instant** — No fade, no slide, no typing. Everything appears at once.
 
-### Advanced Conditions
+---
 
-Display choices conditionally based on attributes:
+## Browser Support
 
-```javascript
-{
-    text: 'Use ancient magic',
-    next: 'secret_magic',
-    condition: (state) => state.stats.magic >= 7,
-    hiddenWhenLocked: false  // false = show disabled, true = hide
-}
-```
+| Browser | Version |
+|---------|---------|
+| Chrome | 90+ |
+| Firefox | 88+ |
+| Safari | 15+ |
+| Edge | 90+ |
 
-### Complex Effects
+Uses: ES modules, CSS custom properties, `dialog` element, `localStorage`, `IntersectionObserver` (optional), `matchMedia` for reduced motion.
 
-```javascript
-{
-    text: 'Sacrifice the amulet',
-    next: 'sacrifice',
-    effect: {
-        inventory: { remove: 'sacred_amulet' },
-        stats: { magic: +15, health: -20 },
-        flags: { sacrificed_amulet: true },
-        unlock: 'dark_path'
-    }
-}
-```
-
-## API
-
-### StoryEngine
-
-```javascript
-import { StoryEngine } from './js/engine.js';
-
-const engine = new StoryEngine(storyData);
-
-// Start new game
-engine.start(characterId);
-
-// Make a choice
-engine.choose(choiceIndex);
-
-// Get current state
-const state = engine.getState();
-
-// Check if current node is an ending
-const isEnding = engine.isEnding();
-
-// Get choice history
-const history = engine.getHistory();
-
-// Save/Load
-const saveData = engine.export();
-engine.import(saveData);
-```
-
-### Events
-
-```javascript
-engine.on('nodeChange', (node) => { /* ... */ });
-engine.on('choiceMade', (choice, effect) => { /* ... */ });
-engine.on('ending', (endingData) => { /* ... */ });
-engine.on('achievementUnlock', (achievement) => { /* ... */ });
-```
-
-## Contributing
-
-Contributions are welcome! Please follow these guidelines:
-
-1. Fork the repository
-2. Create a branch for your feature (`git checkout -b feature/new-feature`)
-3. Commit your changes (`git commit -m 'Add new feature'`)
-4. Push to the branch (`git push origin feature/new-feature`)
-5. Open a Pull Request
-
-### Code Guidelines
-
-- Use ES6+ features
-- Keep functions small and focused
-- Document public functions with JSDoc
-- Test in multiple browsers before submitting
+---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT — Free for personal and commercial use. See [LICENSE](LICENSE) for details.
+
+---
+
+## Acknowledgments
+
+- **Cinzel** by Natanael Gama (Google Fonts) — Display typeface
+- **DM Sans** by Colophon Foundry (Google Fonts) — UI typeface
+- **JetBrains Mono** by JetBrains (Google Fonts) — Monospace
+- Inspired by classic Choose Your Own Adventure, TTRPGs, and interactive fiction
 
 ---
 
 <p align="center">
-  Built with ☕ by <a href="https://github.com/NGeff">NGeff</a>
+  Made with ⚔️ by <a href="https://github.com/NGeff">NGeff</a>
 </p>

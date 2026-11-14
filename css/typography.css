@@ -1,0 +1,186 @@
+/**
+ * StoryForge - Typography System
+ * Import after base.css
+ */
+
+@import './tokens.css';
+
+/* ============================================
+   FONT FACE DECLARATIONS (self-hosted preferred)
+   Using @font-face with local fallbacks for offline.
+   ============================================ */
+
+/* Cinzel - Display */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local('Cinzel'), url('https://fonts.gstatic.com/s/cinzel/v20/8QINdKILmBpY7O-0ycHgfcD7n1o.woff2') format('woff2');
+}
+
+/* DM Sans - UI */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local('DM Sans'), url('https://fonts.gstatic.com/s/dmsans/v26/rP2Hp2ywxg089UriCZOIHTs.woff2') format('woff2');
+}
+
+/* JetBrains Mono - Code/Debug */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local('JetBrains Mono'), url('https://fonts.gstatic.com/s/jetbrainsmono/v23/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKk.woff2') format('woff2');
+}
+
+/* ============================================
+   TYPE CLASSES
+   ============================================ */
+
+/* Display - for titles, endings, hero */
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  max-width: var(--max-width-narrative);
+}
+
+/* H1 - Screen titles */
+.type-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* H2 - Section headers */
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* H3 - Subsection */
+.type-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+}
+
+/* Body Large - Important narrative text */
+.type-body-lg {
+  font-family: var(--font-ui);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-relaxed);
+  font-weight: var(--weight-normal);
+  max-width: var(--max-width-narrative);
+}
+
+/* Body - Standard narrative text */
+.type-body {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--leading-relaxed);
+  font-weight: var(--weight-normal);
+  max-width: var(--max-width-narrative);
+}
+
+/* Small - UI labels, metadata */
+.type-sm {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  font-weight: var(--weight-normal);
+}
+
+/* XS - Timestamps, node IDs */
+.type-xs {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* Accent variants */
+.text-accent { color: var(--char-accent); }
+.text-muted { color: var(--text-muted); }
+.text-dim { color: var(--text-dim); }
+.text-danger { color: var(--accent-danger); }
+
+/* Weight utilities */
+.font-medium { font-weight: var(--weight-medium); }
+.font-semibold { font-weight: var(--weight-semibold); }
+.font-bold { font-weight: var(--weight-bold); }
+
+/* ============================================
+   NARRATIVE SPECIFIC
+   ============================================ */
+
+.narrative-text {
+  @extend .type-body;
+  /* Additional narrative styling */
+  text-wrap: balance;
+  hyphens: auto;
+}
+
+.narrative-text p { margin-block: var(--space-4); }
+.narrative-text p:first-child { margin-block-start: 0; }
+.narrative-text p:last-child { margin-block-end: 0; }
+
+/* Choice text */
+.choice-text {
+  @extend .type-body;
+  font-weight: var(--weight-medium);
+}
+
+/* Effect badge text */
+.effect-text {
+  @extend .type-xs;
+  font-family: var(--font-ui);
+  text-transform: none;
+}
+
+/* Stats */
+.stat-label { @extend .type-xs; color: var(--text-muted); }
+.stat-value { @extend .type-sm; font-weight: var(--weight-semibold); font-family: var(--font-mono); }
+
+/* ============================================
+   RESPONSIVE TYPE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 640px) {
+  :root {
+    --text-body: 1rem;      /* 16px on mobile */
+    --text-body-lg: 1.0625rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-body: 1.0625rem;
+    --text-body-lg: 1.125rem;
+  }
+}
+
+/* High contrast mode adjustments */
+@media (prefers-contrast: high) {
+  :root {
+    --text-primary: #ffffff;
+    --text-secondary: #e2e8f0;
+    --text-muted: #cbd5e1;
+    --border-default: #64748b;
+  }
+}
